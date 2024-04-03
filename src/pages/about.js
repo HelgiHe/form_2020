@@ -89,17 +89,13 @@ export default function About() {
                   </IconContainer>
                   <IconContainer>
                     <Phone />
-                    <ContactInfo>462 6099</ContactInfo>
-                  </IconContainer>
-                  <IconContainer>
-                    <Phone />
                     <ContactInfo>891 7970</ContactInfo>
                   </IconContainer>
                   <IconContainer>
                     <Mail />
                     <ContactInfo>
                       <a href="mailto: formradgjof@formradgjof.is">
-                        formradgjof@formradgjof.is
+                        agust@formradgjof.is
                       </a>
                     </ContactInfo>
                   </IconContainer>
