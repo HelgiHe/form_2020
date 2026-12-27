@@ -30,4 +30,7 @@ const allFilters = {
   other: "10-Annað",
 }
 
-export { slugify, allFilters }
+// types are stored with a sort prefix, e.g. "04-Skólar"
+const typeLabel = type => (type || "").replace(/^\d+-/, "")
+
+export { slugify, allFilters, typeLabel }

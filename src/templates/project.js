@@ -1,152 +1,176 @@
 import React from "react"
+import { Link } from "gatsby"
 import styled from "styled-components"
 import Layout from "../components/layout"
-import gsap from "gsap"
-import AniLink from "gatsby-plugin-transition-link/AniLink"
+import SEO from "../components/seo"
+import CoverImage from "../components/coverImage"
+import Lightbox from "../components/lightbox"
+import textLink from "../components/textLink"
+import useReveal from "../components/useReveal"
+import { typeLabel } from "../utils"
+
+// The image is as wide as the page, so ask for a matching file
+const fullWidth = image => ({
+  ...image,
+  images: {
+    ...image.images,
+    fallback: { ...image.images.fallback, sizes: "100vw" },
+  },
+})
+
+const GalleryImage = ({ image, title, number, onClick }) => {
+  const ref = useReveal()
+
+  return (
+    <ImageButton
+      ref={ref}
+      type="button"
+      aria-label={`Stækka mynd ${number}`}
+      onClick={onClick}
+    >
+      <CoverImage image={image} alt={`${title}, mynd ${number}`} />
+    </ImageButton>
+  )
+}
 
 const Project = ({ pageContext }) => {
-  React.useEffect(() => {
-    if (typeof document !== undefined) {
-      const tl = gsap.timeline()
-      tl.from("h2", {
-        height: 0,
-        delay: 0.3,
-        duration: 0.6,
-        ease: "power1",
-      })
-        .from(".content", {
-          opacity: 0,
-          duration: 0.6,
-          ease: "power1",
-        })
-        .from(".backBtn", {
-          opacity: 0,
-          duration: 0.3,
-          ease: "power1",
-        })
-    }
-  }, [])
-  const { project } = pageContext
-  const [mainImage, setMainImage] = React.useState(
-    project.node.imagesGallery[0].asset.url
-  )
+  const { next } = pageContext
+  const { title, type, description, imagesGallery } = pageContext.project.node
+  const paragraphs = (description || [])
+    .map(block => (block._rawChildren || []).map(child => child.text).join(""))
+    .filter(text => text.trim())
+  const images = (imagesGallery || [])
+    .map(image => image.asset?.gatsbyImageData)
+    .filter(Boolean)
+  const [mainImage, ...otherImages] = images
+  const [openImage, setOpenImage] = React.useState(null)
+  const closeImage = React.useCallback(() => setOpenImage(null), [])
+
   return (
     <Layout>
+      <SEO title={title} description={paragraphs[0]} />
       <Container>
-        <Title>{project.node.title}</Title>
-        <ProjectContainer className="content">
-          <StyledImage src={`${mainImage}?w=450`} />
-          <TextContainer>
-            {project.node.description[0]._rawChildren.map(text => (
-              <StyledText key={text._key}>{text.text}</StyledText>
+        <Intro>
+          <Heading>
+            <h1>{title}</h1>
+            <Type>{typeLabel(type)}</Type>
+          </Heading>
+          <Description>
+            {paragraphs.map(text => (
+              <p key={text}>{text}</p>
             ))}
-          </TextContainer>
-        </ProjectContainer>
-        <ImagesContainer className="content">
-          <ExtraImageContainer>
-            {project.node.imagesGallery.map(image => {
-              return (
-                <ExtraImage
-                  src={`${image.asset.url}?w=450`}
-                  alt={project.node.title}
-                  onMouseEnter={() => setMainImage(`${image.asset.url}`)}
-                  onClick={() => setMainImage(`${image.asset.url}`)}
-                ></ExtraImage>
-              )
-            })}
-          </ExtraImageContainer>
-        </ImagesContainer>
-        <StyledLink
-          to="/projects"
-          cover
-          bg="#c9d6df"
-          direction="left"
-          className="backBtn"
-        ></StyledLink>
+          </Description>
+        </Intro>
+        {mainImage && (
+          <ImageButton
+            type="button"
+            aria-label="Stækka mynd 1"
+            onClick={() => setOpenImage(0)}
+          >
+            <MainImage
+              image={fullWidth(mainImage)}
+              alt={title}
+              loading="eager"
+              style={{ aspectRatio: mainImage.width / mainImage.height }}
+            />
+          </ImageButton>
+        )}
+        {otherImages.length > 0 && (
+          <Gallery>
+            {otherImages.map((image, index) => (
+              <GalleryImage
+                key={image.images.fallback.src}
+                image={image}
+                title={title}
+                number={index + 2}
+                onClick={() => setOpenImage(index + 1)}
+              />
+            ))}
+          </Gallery>
+        )}
+        <Lightbox
+          images={images}
+          index={openImage}
+          title={title}
+          onChange={setOpenImage}
+          onClose={closeImage}
+        />
+        <MoreProjects aria-label="Fleiri verk">
+          <MoreLink to="/projects/">Öll verk</MoreLink>
+          <MoreLink to={next.path}>Næsta verk: {next.title}</MoreLink>
+        </MoreProjects>
       </Container>
     </Layout>
   )
 }
 
 const Container = styled.article`
-  padding: 0px 24px;
-`
-const Title = styled.h2`
-  margin-bottom: 4px;
-  font-family: Gilroy-Medium;
-  overflow: hidden;
+  padding: clamp(28px, 2.4vw, 36px) var(--gutter) 0;
 `
 
-const ExtraImage = styled.img`
-  height: 75px;
-  width: 100px;
-  object-fit: cover;
-  margin-right: 12px;
-  margin-bottom: 12px;
-  filter: grayscale(100%);
-  &:hover {
-    filter: none;
-  }
-`
-
-const ExtraImageContainer = styled.span`
+const Intro = styled.div`
   display: flex;
-  flex-direction: row;
   flex-wrap: wrap;
-  margin-bottom: 24px;
+  gap: 20px 24px;
+  margin-bottom: clamp(28px, 2.4vw, 36px);
 `
 
-const ImagesContainer = styled.span`
-  display: flex;
-  flex-direction: column;
+const Heading = styled.div`
+  flex: 3 1 330px;
+  min-width: 0;
 `
 
-const StyledLink = styled(AniLink)`
-  margin-top: 12px;
-  display: flex;
-  align-items: center;
-  margin-bottom: 24px;
-  &:hover {
-    svg {
-      transition: all 0.22s ease-out;
-      transform: translateX(-3px);
-    }
+const Type = styled.p`
+  margin-top: 10px;
+  color: var(--muted);
+`
+
+const Description = styled.div`
+  flex: 2 1 270px;
+  min-width: 0;
+  margin-top: 6px;
+  font-size: 19px;
+  line-height: 1.55;
+  p + p {
+    margin-top: 16px;
   }
 `
 
-const ProjectContainer = styled.div`
-  display: flex;
-  flex-direction: column;
-  text-align: left;
-  @media (min-width: 768px) {
-    flex-direction: row;
-  }
-`
-const TextContainer = styled.span`
-  display: flex;
-  flex-direction: column;
-  font-family: Gilroy-Regular;
-  font-size: 1.2em;
-  margin-bottom: 24px;
-  @media (min-width: 768px) {
-    margin-left: 24px;
-  }
-`
-
-const StyledText = styled.p`
-  margin-top: 12px;
-`
-
-const StyledImage = styled.img`
-  margin: 12px 0px;
-  object-fit: contain;
+const ImageButton = styled.button`
+  display: block;
   width: 100%;
-  @media (min-width: 768px) {
-    margin-right: 24px;
-    width: 45%;
-    max-width: 50%;
-    max-height: 70vh;
-  }
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+`
+
+// Leaves room for the title above and the top of the next images below, so it
+// is clear that the page scrolls. The whole image shows when it is clicked.
+const MainImage = styled(CoverImage)`
+  width: 100%;
+  max-height: max(380px, calc(100vh - 350px));
+  max-height: max(380px, calc(100svh - 350px));
+`
+
+const Gallery = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));
+  gap: 24px;
+  margin-top: 24px;
+`
+
+const MoreProjects = styled.nav`
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 32px;
+  margin-top: clamp(40px, 5vw, 64px);
+  font-size: clamp(20px, 2.2vw, 28px);
+`
+
+const MoreLink = styled(Link)`
+  ${textLink}
 `
 
 export default Project
