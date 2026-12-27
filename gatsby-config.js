@@ -6,6 +6,11 @@ module.exports = {
     title: `Form Ráðgjöf`,
     description: `Form ráðgjöf er Arkitektarstofa á Akureyri`,
     author: `Helgi Helgason`,
+    siteUrl: (
+      process.env.SITE_URL ||
+      process.env.URL ||
+      `http://localhost:8000`
+    ).replace(/\/$/, ``),
   },
   plugins: [
     ...(process.env.GA_MEASUREMENT_ID
@@ -20,6 +25,7 @@ module.exports = {
       resolve: `gatsby-plugin-netlify`,
     },
     `gatsby-plugin-react-helmet`,
+    `gatsby-plugin-sitemap`,
     {
       resolve: `gatsby-source-filesystem`,
       options: {

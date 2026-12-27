@@ -7,7 +7,7 @@ import textLink from "../components/textLink"
 
 const NotFoundPage = () => (
   <Layout>
-    <SEO title="Síða fannst ekki" />
+    <SEO title="Síða fannst ekki" noindex />
     <Container>
       <h1>Þessi síða virðist ekki vera til</h1>
       <HomeLink to="/">Fara á forsíðu</HomeLink>
