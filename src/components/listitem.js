@@ -1,12 +1,12 @@
 import React from "react"
 import styled from "styled-components"
-import Image from "gatsby-image"
+import { GatsbyImage } from "gatsby-plugin-image"
 
 const ListItem = ({ title, imagePath, author = "", type = "" }) => {
   return (
     <Container className="listItem-container">
       <ImageContainer>
-        <StyledImage fluid={imagePath.fluid} alt={title} />
+        <StyledImage image={imagePath.gatsbyImageData} alt={title} />
       </ImageContainer>
       <Title>{title}</Title>
       {author && <Author>{author}</Author>}
@@ -47,7 +47,7 @@ const ImageContainer = styled.div`
   }
 `
 
-const StyledImage = styled(Image)`
+const StyledImage = styled(GatsbyImage)`
   object-fit: cover;
   width: 100%;
   @media (min-width: 768px) {

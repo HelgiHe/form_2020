@@ -114,7 +114,7 @@ const ProjectsPage = ({ location }) => {
 
   const data = useStaticQuery(graphql`
     query ProjectsQuery {
-      allSanityVerk(sort: { fields: [_createdAt], order: DESC }) {
+      allSanityVerk(sort: { _createdAt: DESC }) {
         edges {
           node {
             description {
@@ -122,15 +122,7 @@ const ProjectsPage = ({ location }) => {
             }
             imagesGallery {
               asset {
-                fluid(maxWidth: 450) {
-                  aspectRatio
-                  base64
-                  sizes
-                  src
-                  srcSet
-                  srcSetWebp
-                  srcWebp
-                }
+                gatsbyImageData(width: 450)
               }
             }
             type

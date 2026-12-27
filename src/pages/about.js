@@ -1,9 +1,9 @@
 import React from "react"
 import { StaticQuery, graphql } from "gatsby"
-import Image from "gatsby-image"
+import { GatsbyImage } from "gatsby-plugin-image"
 import gsap from "gsap"
 import SEO from "../components/seo"
-import { Phone, Mail, Home } from "@material-ui/icons"
+import { Phone, Mail, Home } from "react-feather"
 import styled from "styled-components"
 import Layout from "../components/layout"
 
@@ -32,15 +32,7 @@ export default function About() {
               node {
                 image {
                   asset {
-                    fluid(maxWidth: 700) {
-                      aspectRatio
-                      base64
-                      sizes
-                      src
-                      srcSet
-                      srcSetWebp
-                      srcWebp
-                    }
+                    gatsbyImageData(width: 700)
                     title
                   }
                 }
@@ -61,7 +53,7 @@ export default function About() {
               <div className="content">
                 <StyledSection>
                   <StyledImage
-                    fluid={allSanityAbout.edges[0].node.image.asset.fluid}
+                    image={allSanityAbout.edges[0].node.image.asset.gatsbyImageData}
                   />
                   <span>
                     {allSanityAbout.edges[0].node.about.map(
@@ -124,7 +116,7 @@ const StyledHeading = styled.h1`
   overflow: hidden;
 `
 
-const StyledImage = styled(Image)`
+const StyledImage = styled(GatsbyImage)`
   width: 100%;
 
   margin-bottom: 36px;

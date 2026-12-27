@@ -2,7 +2,7 @@ import React from "react"
 import AniLink from "gatsby-plugin-transition-link/AniLink"
 import styled from "styled-components"
 import { gsap, Draggable, InertiaPlugin, SplitText, CustomEase } from "gsap/all"
-import Image from "gatsby-image"
+import { GatsbyImage } from "gatsby-plugin-image"
 import { slugify } from "../utils"
 import "./slider.css"
 
@@ -234,7 +234,7 @@ const Slider = ({ featured, playAnim }) => {
                 ref={slidesref}
                 className="section"
               >
-                <StyledImage fluid={item.image} alt={item.title} />
+                <StyledImage image={item.image} alt={item.title} />
                 <AniLink
                   to={`/projects/${slugify(item.title)}`}
                   cover
@@ -261,7 +261,7 @@ const ImageContainer = styled.section`
   z-index: 0;
   background-color: var(--lightGrey);
 `
-const StyledImage = styled(Image)`
+const StyledImage = styled(GatsbyImage)`
   object-fit: cover;
   width: 100vw;
   height: calc(100vh - 80px);
