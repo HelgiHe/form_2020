@@ -26,7 +26,7 @@ const News = () => {
   }, [])
   const data = useStaticQuery(graphql`
     query NewsQuery {
-      allSanityNews(sort: { fields: [_createdAt], order: DESC }) {
+      allSanityNews(sort: { _createdAt: DESC }) {
         edges {
           node {
             title
@@ -35,15 +35,7 @@ const News = () => {
             }
             image {
               asset {
-                fluid(maxWidth: 450) {
-                  aspectRatio
-                  base64
-                  sizes
-                  src
-                  srcSet
-                  srcSetWebp
-                  srcWebp
-                }
+                gatsbyImageData(width: 450)
               }
             }
             author

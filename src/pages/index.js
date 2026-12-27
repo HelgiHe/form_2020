@@ -12,7 +12,7 @@ const IndexPage = ({ data, transitionStatus }) => {
   const featured = edges.map(item => {
     return {
       title: item.node.title,
-      image: item.node.imagesGallery[0].asset.fluid,
+      image: item.node.imagesGallery[0].asset.gatsbyImageData,
       description: item.node.description[0]._rawChildren[0].text,
     }
   })
@@ -36,15 +36,7 @@ export const query = graphql`
           featured
           imagesGallery {
             asset {
-              fluid(maxWidth: 2000) {
-                src
-                srcSet
-                srcSetWebp
-                srcWebp
-                sizes
-                base64
-                aspectRatio
-              }
+              gatsbyImageData(width: 2000, layout: FULL_WIDTH)
             }
           }
           description {

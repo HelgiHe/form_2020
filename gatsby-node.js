@@ -33,7 +33,7 @@ exports.createPages = async ({ graphql, actions }) => {
   const { createPage } = actions
   const queryNewsResults = await graphql(`
     query AllNews {
-      allSanityNews(sort: { fields: [_createdAt], order: DESC }) {
+      allSanityNews(sort: { _createdAt: DESC }) {
         edges {
           node {
             title
@@ -42,15 +42,7 @@ exports.createPages = async ({ graphql, actions }) => {
             }
             image {
               asset {
-                fluid(maxWidth: 700) {
-                  base64
-                  srcWebp
-                  srcSetWebp
-                  src
-                  srcSet
-                  sizes
-                  aspectRatio
-                }
+                gatsbyImageData(width: 700)
               }
             }
             author

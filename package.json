@@ -5,32 +5,29 @@
   "version": "0.1.0",
   "author": "Helgi Helgason <helgihel@gmail.com>",
   "dependencies": {
-    "@material-ui/core": "^4.11.0",
-    "@material-ui/icons": "^4.9.1",
     "babel-plugin-styled-components": "^1.11.1",
-    "gatsby": "^2.24.50",
-    "gatsby-image": "^2.4.16",
-    "gatsby-plugin-google-analytics": "^2.3.13",
-    "gatsby-plugin-manifest": "^2.4.24",
-    "gatsby-plugin-netlify": "^2.3.13",
-    "gatsby-plugin-offline": "^3.2.24",
-    "gatsby-plugin-react-helmet": "^3.3.10",
-    "gatsby-plugin-sharp": "^2.6.28",
-    "gatsby-plugin-styled-components": "^3.3.10",
+    "dotenv": "^16.4.5",
+    "gatsby": "^5.16.2",
+    "gatsby-plugin-google-gtag": "^5.16.1",
+    "gatsby-plugin-image": "^3.16.1",
+    "gatsby-plugin-manifest": "^5.17.0",
+    "gatsby-plugin-netlify": "^5.1.1",
+    "gatsby-plugin-react-helmet": "^6.16.1",
+    "gatsby-plugin-sharp": "^5.16.1",
+    "gatsby-plugin-styled-components": "^6.16.1",
     "gatsby-plugin-transition-link": "^1.20.2",
-    "gatsby-source-filesystem": "^2.3.25",
-    "gatsby-source-sanity": "^6.0.4",
-    "gatsby-transformer-sharp": "^2.5.13",
-    "gsap": "^3.5.1",
+    "gatsby-source-filesystem": "^5.16.1",
+    "gatsby-source-sanity": "^7.9.2",
+    "gatsby-transformer-sharp": "^5.16.1",
+    "gsap": "^3.13.0",
     "prop-types": "^15.7.2",
     "query-string": "^6.13.2",
-    "react": "^16.12.0",
-    "react-dom": "^16.12.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
     "react-feather": "^2.0.8",
     "react-helmet": "^6.1.0",
     "start-server-and-test": "^1.11.3",
-    "styled-components": "^5.1.1",
-    "typography": "^0.16.19"
+    "styled-components": "^5.3.11"
   },
   "devDependencies": {
     "@testing-library/cypress": "^7.0.0",
@@ -54,9 +51,14 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/gatsbyjs/gatsby-starter-default"
+    "url": "https://github.com/HelgiHe/form_2020"
   },
-  "bugs": {
-    "url": "https://github.com/gatsbyjs/gatsby/issues"
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "overrides": {
+    "gatsby-plugin-transition-link": {
+      "react": "$react"
+    }
   }
 }

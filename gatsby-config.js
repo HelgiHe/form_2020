@@ -8,18 +8,19 @@ module.exports = {
     author: `Helgi Helgason`,
   },
   plugins: [
+    ...(process.env.GA_MEASUREMENT_ID
+      ? [
+          {
+            resolve: `gatsby-plugin-google-gtag`,
+            options: { trackingIds: [process.env.GA_MEASUREMENT_ID] },
+          },
+        ]
+      : []),
     {
       resolve: `gatsby-plugin-netlify`,
     },
     {
       resolve: `gatsby-plugin-transition-link`,
-    },
-    {
-      resolve: `gatsby-plugin-google-analytics`,
-      options: {
-        trackingId: "UA-114305695-2",
-        head: true,
-      },
     },
     `gatsby-plugin-react-helmet`,
     {
@@ -42,6 +43,7 @@ module.exports = {
         displayName: true,
       },
     },
+    `gatsby-plugin-image`,
     `gatsby-transformer-sharp`,
     `gatsby-plugin-sharp`,
 

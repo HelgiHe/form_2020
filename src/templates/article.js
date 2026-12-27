@@ -2,7 +2,7 @@ import React from "react"
 import styled from "styled-components"
 import Layout from "../components/layout"
 import gsap from "gsap"
-import Image from "gatsby-image"
+import { GatsbyImage } from "gatsby-plugin-image"
 import AniLink from "gatsby-plugin-transition-link/AniLink"
 
 const Article = ({ pageContext }) => {
@@ -36,7 +36,7 @@ const Article = ({ pageContext }) => {
         <Title className="text">{article.node.title}</Title>
         <Author className="text">{article.node.author}</Author>
         <NewsContainer className="content">
-          <StyledImage fluid={article.node.image.asset.fluid} />
+          <StyledImage image={article.node.image.asset.gatsbyImageData} />
           <TextContainer>
             {article.node.text[0]._rawChildren.map(text => (
               <StyledText key={text._key}>{text.text}</StyledText>
@@ -107,7 +107,7 @@ const StyledText = styled.p`
   margin-top: 12px;
 `
 
-const StyledImage = styled(Image)`
+const StyledImage = styled(GatsbyImage)`
   margin: 12px 0px;
   object-fit: contain;
   min-width: 350px;
