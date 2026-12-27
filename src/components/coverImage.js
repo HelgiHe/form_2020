@@ -3,8 +3,8 @@ import { GatsbyImage } from "gatsby-plugin-image"
 import styled from "styled-components"
 
 // Crops an image to fill a frame. Size the frame with aspect-ratio or height.
-const CoverImage = ({ image, alt, loading, className }) => (
-  <Frame className={`cover-image ${className || ""}`}>
+const CoverImage = ({ image, alt, loading, className, style }) => (
+  <Frame className={`cover-image ${className || ""}`} style={style}>
     {image && <GatsbyImage image={image} alt={alt} loading={loading} />}
   </Frame>
 )

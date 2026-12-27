@@ -1,6 +1,5 @@
 import React from "react"
 import { Link } from "gatsby"
-import { GatsbyImage } from "gatsby-plugin-image"
 import styled from "styled-components"
 import Layout from "../components/layout"
 import SEO from "../components/seo"
@@ -10,18 +9,27 @@ import textLink from "../components/textLink"
 import useReveal from "../components/useReveal"
 import { typeLabel } from "../utils"
 
+// The image is as wide as the page, so ask for a matching file
+const fullWidth = image => ({
+  ...image,
+  images: {
+    ...image.images,
+    fallback: { ...image.images.fallback, sizes: "100vw" },
+  },
+})
+
 const GalleryImage = ({ image, title, number, onClick }) => {
   const ref = useReveal()
 
   return (
-    <GalleryButton
+    <ImageButton
       ref={ref}
       type="button"
       aria-label={`Stækka mynd ${number}`}
       onClick={onClick}
     >
       <CoverImage image={image} alt={`${title}, mynd ${number}`} />
-    </GalleryButton>
+    </ImageButton>
   )
 }
 
@@ -59,7 +67,12 @@ const Project = ({ pageContext }) => {
             aria-label="Stækka mynd 1"
             onClick={() => setOpenImage(0)}
           >
-            <GatsbyImage image={mainImage} alt={title} loading="eager" />
+            <MainImage
+              image={fullWidth(mainImage)}
+              alt={title}
+              loading="eager"
+              style={{ aspectRatio: mainImage.width / mainImage.height }}
+            />
           </ImageButton>
         )}
         {otherImages.length > 0 && (
@@ -92,14 +105,14 @@ const Project = ({ pageContext }) => {
 }
 
 const Container = styled.article`
-  padding: var(--gutter) var(--gutter) 0;
+  padding: clamp(28px, 2.4vw, 36px) var(--gutter) 0;
 `
 
 const Intro = styled.div`
   display: flex;
   flex-wrap: wrap;
   gap: 20px 24px;
-  margin-bottom: clamp(28px, 3.8vw, 48px);
+  margin-bottom: clamp(28px, 2.4vw, 36px);
 `
 
 const Heading = styled.div`
@@ -125,15 +138,19 @@ const Description = styled.div`
 
 const ImageButton = styled.button`
   display: block;
-  max-width: 100%;
+  width: 100%;
   padding: 0;
   border: 0;
   background: none;
   cursor: zoom-in;
 `
 
-const GalleryButton = styled(ImageButton)`
+// Leaves room for the title above and the top of the next images below, so it
+// is clear that the page scrolls. The whole image shows when it is clicked.
+const MainImage = styled(CoverImage)`
   width: 100%;
+  max-height: max(380px, calc(100vh - 350px));
+  max-height: max(380px, calc(100svh - 350px));
 `
 
 const Gallery = styled.div`
