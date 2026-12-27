@@ -31,42 +31,9 @@ exports.createPages = ({ actions }) => {
 
 exports.createPages = async ({ graphql, actions }) => {
   const { createPage } = actions
-  const queryNewsResults = await graphql(`
-    query AllNews {
-      allSanityNews(sort: { _createdAt: DESC }) {
-        edges {
-          node {
-            title
-            text {
-              _rawChildren
-            }
-            image {
-              asset {
-                gatsbyImageData(width: 700)
-              }
-            }
-            author
-            _createdAt
-          }
-        }
-      }
-    }
-  `)
-
-  const articleTemplate = path.resolve(`src/templates/article.js`)
-  queryNewsResults.data.allSanityNews.edges.forEach(newsItem => {
-    createPage({
-      path: `/news/${slugify(newsItem.node.title)}`,
-      component: articleTemplate,
-      context: {
-        article: newsItem,
-      },
-    })
-  })
-
   const allProjectsQueryResults = await graphql(`
     query ProjectsQuery {
-      allSanityVerk {
+      allSanityVerk(sort: { _createdAt: DESC }) {
         edges {
           node {
             description {
@@ -74,10 +41,11 @@ exports.createPages = async ({ graphql, actions }) => {
             }
             imagesGallery {
               asset {
-                url
+                gatsbyImageData(width: 1600)
               }
             }
             title
+            type
           }
         }
       }
@@ -85,12 +53,15 @@ exports.createPages = async ({ graphql, actions }) => {
   `)
 
   const projectTemplate = path.resolve(`src/templates/project.js`)
-  allProjectsQueryResults.data.allSanityVerk.edges.forEach(projectItem => {
+  const projects = allProjectsQueryResults.data.allSanityVerk.edges
+  projects.forEach((projectItem, index) => {
+    const nextTitle = projects[(index + 1) % projects.length].node.title
     createPage({
       path: `/projects/${slugify(projectItem.node.title)}`,
       component: projectTemplate,
       context: {
         project: projectItem,
+        next: { title: nextTitle, path: `/projects/${slugify(nextTitle)}/` },
       },
     })
   })

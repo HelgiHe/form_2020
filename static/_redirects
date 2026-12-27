@@ -1,1 +1,3 @@
 /admin            https://form.sanity.studio/
+/news             /  301
+/news/*           /  301
