@@ -9,6 +9,24 @@ import textLink from "../components/textLink"
 import useReveal from "../components/useReveal"
 import { typeLabel } from "../utils"
 
+// Main photos that need more of the top showing, by their Sanity image id.
+// The rest are cropped around the middle.
+const CROP_POSITIONS = {
+  // Illugastaðir
+  d2f97981515bc3238c7782ee68a6119d75c05701: "50% 30%",
+  // Austurstræti 10a
+  "108b08344efa075d99aa9cf07499042435d899eb": "50% 8%",
+  // Skólavörðustígur
+  a66bb75c3bba09b45f076e684baa360713264a7c: "50% 15%",
+}
+
+const cropPosition = image => {
+  const id = Object.keys(CROP_POSITIONS).find(key =>
+    image.images.fallback.src.includes(key)
+  )
+  return CROP_POSITIONS[id]
+}
+
 // The image is as wide as the page, so ask for a matching file
 const fullWidth = image => ({
   ...image,
@@ -72,6 +90,7 @@ const Project = ({ pageContext }) => {
                 image={fullWidth(mainImage)}
                 alt={title}
                 loading="eager"
+                position={cropPosition(mainImage)}
                 style={{ "--ratio": mainImage.width / mainImage.height }}
               />
             </ImageButton>
