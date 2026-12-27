@@ -9,7 +9,7 @@ import "./slider.css"
 // TODO: clean this component up
 const Slider = ({ featured, playAnim }) => {
   if (typeof window !== "undefined") {
-    gsap.registerPlugin(Draggable, InertiaPlugin, CustomEase)
+    gsap.registerPlugin(Draggable, InertiaPlugin, CustomEase, SplitText)
     CustomEase.create(
       "letterBack",
       "M0,0 C0.128,0.572 0.209,0.962 0.464,1.036 0.624,1.082 0.838,1 1,1 "
@@ -92,7 +92,7 @@ const Slider = ({ featured, playAnim }) => {
       gsap.to(`.imageTextContainer${activeSlide}`, {
         opacity: 1,
       })
-      const splitTitle = new SplitText(`#title${activeSlide}`)
+      const splitTitle = new SplitText(`#title${activeSlide}`, { type: "chars" })
       gsap.from(splitTitle.chars, {
         duration: 0.8,
         x: 340,
@@ -188,7 +188,7 @@ const Slider = ({ featured, playAnim }) => {
       gsap.to(`.imageTextContainer0`, {
         opacity: 1,
       })
-      const splitTitle = new SplitText(`#title0`)
+      const splitTitle = new SplitText(`#title0`, { type: "chars" })
       gsap.from(splitTitle.chars, {
         duration: 0.8,
         x: 540,
