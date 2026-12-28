@@ -1,12 +1,102 @@
-name: nightly-netlify-build
+name: debounced-netlify-build
+
+# Replaces the Sanity -> Netlify webhook. Every 15 minutes during the day
+# (Iceland is UTC year-round), check Sanity and trigger a single build when:
+#  - content was published since the last production deploy AND nothing has
+#    changed for QUIET_MINUTES, or
+#  - the number of published documents dropped (a delete or unpublish, which
+#    leaves no newer timestamp behind). The count is recorded in the title of
+#    each build this workflow triggers, as "[docs:N]".
 on:
   schedule:
-    - cron: 16 10 * * *
+    - cron: "*/15 7-21 * * *"
+  workflow_dispatch: # manual "build now" button in the Actions tab
+
+env:
+  QUIET_MINUTES: 5
+
+concurrency:
+  group: debounced-netlify-build
+  cancel-in-progress: false
+
+permissions:
+  actions: write # lets the keep-alive step re-enable this workflow
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: trigger netlify build
-        run: >
-          curl -X POST -d '{}'
-          https://api.netlify.com/build_hooks/5f6a086795598500b142bfc4
+      # GitHub disables scheduled workflows after 60 days without repo
+      # activity. Re-enabling the workflow through the API resets that timer.
+      - name: keep schedule alive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/main.yml/enable" || echo "keep-alive failed, continuing"
+
+      - name: build if content changed and editing has gone quiet
+        env:
+          SANITY_PROJECT_ID: ${{ secrets.SANITY_PROJECT_ID }}
+          SANITY_TOKEN: ${{ secrets.SANITY_TOKEN }}
+          NETLIFY_BUILD_HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
+          NETLIFY_TOKEN: ${{ secrets.NETLIFY_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+          MANUAL: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          set -euo pipefail
+
+          # Published, non-draft documents.
+          filter='!(_id in path("drafts.**")) && !(_id in path("versions.**")) && !(_type match "system.*")'
+          sanity() {
+            curl -sfG "https://${SANITY_PROJECT_ID}.api.sanity.io/v2021-06-07/data/query/production" \
+              -H "Authorization: Bearer ${SANITY_TOKEN}" \
+              --data-urlencode "query=$1" | jq -r '.result // empty'
+          }
+
+          count=$(sanity "count(*[${filter}])")
+          latest=$(sanity "*[${filter}] | order(_updatedAt desc)[0]._updatedAt")
+
+          trigger() {
+            echo "$1"
+            curl -sf -X POST -d '{}' \
+              "${NETLIFY_BUILD_HOOK}?trigger_title=Sanity%20content%20update%20%5Bdocs%3A${count}%5D"
+          }
+
+          if [ "${MANUAL}" = "true" ]; then
+            trigger "Manual run, building."
+            exit 0
+          fi
+          if [ -z "${latest}" ]; then echo "No content found."; exit 0; fi
+
+          # Most recent production deploy (any state, so an in-progress build
+          # counts and we don't queue a duplicate).
+          deploy=$(curl -sf -H "Authorization: Bearer ${NETLIFY_TOKEN}" \
+            "https://api.netlify.com/api/v1/sites/${NETLIFY_SITE_ID}/deploys?per_page=15" \
+            | jq -c '[.[] | select(.context == "production")][0] // {}')
+          last_deploy=$(echo "${deploy}" | jq -r '.created_at // empty')
+          last_count=$(echo "${deploy}" | jq -r '.title // ""' | sed -n 's/.*\[docs:\([0-9][0-9]*\)\].*/\1/p')
+
+          latest_s=$(date -u -d "${latest}" +%s)
+          last_s=$([ -n "${last_deploy}" ] && date -u -d "${last_deploy}" +%s || echo 0)
+          now_s=$(date -u +%s)
+          quiet_s=$(( QUIET_MINUTES * 60 ))
+
+          echo "Documents now: ${count}; at last tracked build: ${last_count:-unknown}"
+          echo "Latest change: ${latest}"
+          echo "Last production deploy started: ${last_deploy:-never}"
+
+          # Deletions / unpublishes: fewer documents than the last tracked build.
+          if [ -n "${last_count}" ] && [ "${count}" -lt "${last_count}" ]; then
+            trigger "Document count dropped (${last_count} -> ${count}), building."
+            exit 0
+          fi
+
+          if [ "${latest_s}" -le "${last_s}" ]; then
+            echo "No changes since the last deploy."
+            exit 0
+          fi
+          if [ $(( now_s - latest_s )) -lt "${quiet_s}" ]; then
+            echo "Changed less than ${QUIET_MINUTES} min ago, waiting for editing to stop."
+            exit 0
+          fi
+
+          trigger "Content changed and has been quiet, building."
